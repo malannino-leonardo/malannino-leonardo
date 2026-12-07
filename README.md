@@ -81,8 +81,6 @@
 
 <h3><code>leonardo@github:~$ ./connect.sh</code></h3>
 
-<p>I'd love to collaborate, chat about web development, or discuss cool project ideas!</p>
-
 <p>
   <a href="https://www.instagram.com/leonardo.malannino/"><img src="./assets/instagram.svg" alt="Instagram — @leonardo.malannino" width="195" /></a>
   <a href="https://www.linkedin.com/in/leonardo-malannino-0b5160341/"><img src="./assets/linkedin.svg" alt="LinkedIn — Leonardo Malannino" width="195" /></a>
