@@ -44,6 +44,8 @@ CURSOR = "#c9d1d9"
 
 ROW_DUR = 5.8 / ROWS
 STAGGER = ROW_DUR
+CURSOR_STEPS = int(os.environ.get("CURSOR_STEPS", 2))
+BLINKS = 6  # finite on purpose: an endless blink repaints the whole portrait forever
 
 
 def main():
@@ -97,30 +99,42 @@ def main():
                  f'text-anchor="middle">leonardo@github: ~$ ./portrait.sh</text>')
 
     font_size = CELL_H * 0.86
+    typing_end = ROWS * STAGGER
+
+    # Every repaint redraws the whole SVG, so keep each frame cheap: trim the
+    # blank cells, reveal rows with a plain <set> instead of one animated
+    # clipPath per row, and share a single cursor between all the rows.
     for ry, line in enumerate(rows_txt):
-        y = art_top + ry * CELL_H + CELL_H * 0.74
-        row_y = art_top + ry * CELL_H
-        delay = ry * STAGGER
-        safe = html.escape(line)
-        text = (f'<text xml:space="preserve" x="{PAD}" y="{y:.1f}" fill="{INK}" '
-                f'font-size="{font_size:.1f}" textLength="{ART_W}" lengthAdjust="spacing">{safe}</text>')
-
-        if STATIC:
-            parts.append(text)
+        body = line.strip(" ")
+        if not body:
             continue
-
+        lead = len(line) - len(line.lstrip(" "))
+        x = PAD + lead * CELL_W
+        y = art_top + ry * CELL_H + CELL_H * 0.74
+        attrs = (f'xml:space="preserve" x="{x:.2f}" y="{y:.1f}" '
+                 f'textLength="{len(body) * CELL_W:.2f}" lengthAdjust="spacing"')
+        safe = html.escape(body)
+        if STATIC:
+            parts.append(f'<text {attrs} fill="{INK}" font-size="{font_size:.1f}">{safe}</text>')
+            continue
         parts.append(
-            f'<clipPath id="r{ry}"><rect x="{PAD}" y="{row_y:.1f}" height="{CELL_H}" width="0">'
-            f'<animate attributeName="width" from="0" to="{ART_W}" begin="{delay:.3f}s" '
-            f'dur="{ROW_DUR:.2f}s" fill="freeze"/></rect></clipPath>'
+            f'<text {attrs} fill="{INK}" font-size="{font_size:.1f}" visibility="hidden">{safe}'
+            f'<set attributeName="visibility" to="visible" begin="{(ry + 1) * STAGGER:.3f}s"/></text>'
         )
-        parts.append(f'<g clip-path="url(#r{ry})">{text}</g>')
+
+    if not STATIC:
+        # One cursor, stepping across and down in discrete moves.
+        xs, ys = [], []
+        for ry in range(ROWS):
+            for step in range(CURSOR_STEPS):
+                xs.append(f"{PAD + ART_W * (step + 0.5) / CURSOR_STEPS:.0f}")
+                ys.append(f"{art_top + ry * CELL_H + 1:.1f}")
+        timing = f'dur="{typing_end:.2f}s" calcMode="discrete"'
         parts.append(
-            f'<rect y="{row_y+1:.1f}" width="{CELL_W}" height="{CELL_H-2}" fill="{CURSOR}" opacity="0">'
-            f'<animate attributeName="x" from="{PAD}" to="{PAD+ART_W}" begin="{delay:.3f}s" '
-            f'dur="{ROW_DUR:.2f}s" fill="freeze"/>'
-            f'<set attributeName="opacity" to="0.85" begin="{delay:.3f}s"/>'
-            f'<set attributeName="opacity" to="0" begin="{delay+ROW_DUR:.3f}s"/></rect>'
+            f'<rect width="{CELL_W:.2f}" height="{CELL_H - 2:.2f}" fill="{CURSOR}" opacity="0.85">'
+            f'<animate attributeName="x" values="{";".join(xs)}" {timing}/>'
+            f'<animate attributeName="y" values="{";".join(ys)}" {timing}/>'
+            f'<set attributeName="opacity" to="0" begin="{typing_end:.2f}s"/></rect>'
         )
 
     # Status bar with blinking terminal cursor
@@ -133,8 +147,10 @@ def main():
                  f'{prompt_str}<tspan fill="{INK}">{user_str}</tspan></text>')
     status_chars = len(f"{prompt_str}{user_str} ")
     parts.append(f'<rect x="{PAD + status_chars * 13 * 0.6:.1f}" y="{status_y-12:.1f}" width="8" height="14" fill="{INK}">'
-                 f'<animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.5;0.51;1" '
-                 f'dur="1s" repeatCount="indefinite"/></rect>')
+                 + ("" if STATIC else
+                    f'<animate attributeName="opacity" values="1;0" calcMode="discrete" '
+                    f'begin="{typing_end:.2f}s" dur="1s" repeatCount="{BLINKS}"/>')
+                 + '</rect>')
 
     parts.append("</svg>")
     svg = "".join(parts)
