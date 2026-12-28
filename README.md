@@ -2,7 +2,6 @@
 
 <h3><code>leonardo@github:~$ git log</code></h3>
 
-
 <img src="./contrib-heatmap.svg" width="860" alt="Leonardo Malannino GitHub contribution graph — auto-refreshed daily" />
 
 <br>
