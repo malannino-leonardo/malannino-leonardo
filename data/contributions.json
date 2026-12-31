@@ -1,22 +1,22 @@
 {
   "username": "malannino-leonardo",
-  "generated_at": "2026-12-30T14:13:54Z",
+  "generated_at": "2026-12-31T14:26:01Z",
   "range": {
     "start": "2025-12-28",
-    "end": "2026-12-30"
+    "end": "2026-12-31"
   },
-  "total_contributions": 1388,
-  "active_days": 249,
+  "total_contributions": 1409,
+  "active_days": 250,
   "avg_per_active_day": 5.6,
   "current_streak": {
-    "length": 65,
+    "length": 66,
     "start": "2026-10-27",
-    "end": "2026-12-30"
+    "end": "2026-12-31"
   },
   "longest_streak": {
-    "length": 65,
+    "length": 66,
     "start": "2026-10-27",
-    "end": "2026-12-30"
+    "end": "2026-12-31"
   },
   "best_day": {
     "date": "2026-12-26",
@@ -73,7 +73,7 @@
     },
     {
       "month": "2026-12",
-      "total": 302
+      "total": 323
     }
   ],
   "days": [
@@ -1914,7 +1914,12 @@
     },
     {
       "date": "2026-12-30",
-      "count": 10,
+      "count": 23,
+      "level": 4
+    },
+    {
+      "date": "2026-12-31",
+      "count": 8,
       "level": 2
     }
   ]
